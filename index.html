@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databricks 가이드</title>
+<meta name="description" content="Databricks 사용자 가이드 모음 — 워크스페이스 배포, Lakebase 실습, 비용 최적화">
+<link rel="icon" type="image/png" href="https://www.databricks.com/en-website-assets/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1b3139; --muted:#5a6b73; --accent:#ff3621; --navy:#1b3139;
+    --border:#e3e8ea; --soft:#f6f8f9; --card:#ffffff;
+    --ok:#1a7f5a; --ok-bg:#e9f7f0; --wip:#8a6d00; --wip-bg:#fff6e6;
+    --shadow:0 1px 2px rgba(27,49,57,.06), 0 8px 24px rgba(27,49,57,.06);
+    --shadow-h:0 2px 6px rgba(27,49,57,.10), 0 16px 40px rgba(27,49,57,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f171b; --fg:#e6edf0; --muted:#9fb0b7; --border:#25343b; --soft:#15222a; --card:#15222a;
+      --ok-bg:#0f2b22; --wip-bg:#2a2113; --wip:#e0b64b;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+      --shadow-h:0 2px 6px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:'Noto Sans KR',sans-serif; background:var(--bg); color:var(--fg);
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  code{font-family:'JetBrains Mono',ui-monospace,monospace}
+  a{color:inherit; text-decoration:none}
+
+  .container{max-width:1200px; margin:0 auto; padding:0 24px}
+
+  /* hero */
+  header.hero{
+    background:linear-gradient(180deg, var(--soft) 0%, var(--bg) 100%);
+    border-bottom:1px solid var(--border); padding:64px 0 52px;
+  }
+  .hero .brand{display:flex; align-items:center; gap:12px; margin-bottom:20px}
+  .hero .brand img{width:34px; height:34px}
+  .hero .brand span{font-weight:900; font-size:1rem; letter-spacing:.02em; color:var(--muted)}
+  .hero h1{font-size:2.4rem; font-weight:900; line-height:1.2; margin:0 0 12px; color:var(--navy)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero h1{color:var(--fg)}}
+  .hero h1 .dot{color:var(--accent)}
+  .hero p{font-size:1.08rem; color:var(--muted); margin:0; max-width:640px}
+
+  /* grid */
+  main{padding:48px 0 96px}
+  .section-label{font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:0 0 18px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px}
+
+  .card{
+    display:flex; flex-direction:column; background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:24px; box-shadow:var(--shadow); transition:transform .18s, box-shadow .18s, border-color .18s;
+    position:relative; overflow:hidden;
+  }
+  .card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent); opacity:0; transition:opacity .18s}
+  .card.live:hover{transform:translateY(-4px); box-shadow:var(--shadow-h); border-color:transparent}
+  .card.live:hover::before{opacity:1}
+  .card.wip{opacity:.72}
+  .card .icon{font-size:1.7rem; margin-bottom:14px}
+  .card h3{font-size:1.18rem; font-weight:700; margin:0 0 8px; color:var(--navy)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card h3{color:var(--fg)}}
+  .card p{font-size:.9rem; color:var(--muted); margin:0 0 18px; flex:1}
+  .card .meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto}
+  .tag{font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:20px; background:var(--soft); color:var(--muted); border:1px solid var(--border)}
+  .status{font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:20px; margin-left:auto}
+  .status.ok{background:var(--ok-bg); color:var(--ok)}
+  .status.wip{background:var(--wip-bg); color:var(--wip)}
+  .card .go{display:inline-flex; align-items:center; gap:6px; margin-top:16px; font-size:.9rem; font-weight:700; color:var(--accent)}
+  .card.wip .go{color:var(--muted)}
+
+  footer{border-top:1px solid var(--border); padding:32px 0; color:var(--muted); font-size:.82rem}
+  footer .container{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px}
+
+  @media (max-width:560px){ .hero h1{font-size:1.9rem} .hero{padding:48px 0 40px} }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="brand">
+        <img src="https://www.databricks.com/en-website-assets/favicon-32x32.png" alt="Databricks">
+        <span>DATABRICKS GUIDES</span>
+      </div>
+      <h1>Databricks 사용자 가이드<span class="dot">.</span></h1>
+      <p>워크스페이스 배포부터 Lakebase 실습, 비용 최적화까지 — 단계별로 따라 하는 실전 가이드 모음입니다.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="grid">
+
+        <a class="card live" href="/databricks-workspace-guide/">
+          <div class="icon">🏗️</div>
+          <h3>워크스페이스 배포</h3>
+          <p>AWS·Azure에서 Databricks 워크스페이스를 구성하는 단계별 가이드. 일반 구성부터 Backend/Frontend Private Link까지.</p>
+          <div class="meta">
+            <span class="tag">슬라이드</span>
+            <span class="tag">AWS · Azure</span>
+            <span class="status ok">공개</span>
+          </div>
+          <span class="go">가이드 열기 →</span>
+        </a>
+
+        <a class="card wip" href="#" aria-disabled="true">
+          <div class="icon">🐘</div>
+          <h3>Lakebase 실습</h3>
+          <p>Lakebase(Postgres) 인스턴스 생성, 연결, Synced Table, 애플리케이션 연동까지 손으로 따라 하는 핸즈온 실습.</p>
+          <div class="meta">
+            <span class="tag">실습</span>
+            <span class="tag">Postgres</span>
+            <span class="status wip">준비중</span>
+          </div>
+          <span class="go">곧 공개</span>
+        </a>
+
+        <a class="card live" href="/databricks-cost-optimization/">
+          <div class="icon">💰</div>
+          <h3>비용 최적화</h3>
+          <p>컴퓨팅·스토리지·워크로드별 비용 절감 전략. Predictive Optimization, Liquid Clustering 등 최신 기능 반영.</p>
+          <div class="meta">
+            <span class="tag">가이드</span>
+            <span class="tag">FinOps</span>
+            <span class="status ok">공개</span>
+          </div>
+          <span class="go">가이드 열기 →</span>
+        </a>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>Databricks 사용자 가이드</span>
+      <span>Made with Databricks 🧱</span>
+    </div>
+  </footer>
+</body>
+</html>
