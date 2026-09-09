@@ -63,7 +63,8 @@
   .card.live:hover{transform:translateY(-4px); box-shadow:var(--shadow-h); border-color:transparent}
   .card.live:hover::before{opacity:1}
   .card.wip{opacity:.72}
-  .card .icon{font-size:1.7rem; margin-bottom:14px}
+  .card .icon{font-size:1.7rem; margin-bottom:14px; line-height:1}
+  .card .icon img{width:32px; height:32px; display:block}
   .card h3{font-size:1.18rem; font-weight:700; margin:0 0 8px; color:var(--navy)}
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card h3{color:var(--fg)}}
   .card p{font-size:.9rem; color:var(--muted); margin:0 0 18px; flex:1}
@@ -122,7 +123,7 @@
         </a>
 
         <a class="card live" href="/genie-code-workshop-ko/">
-          <div class="icon">🧞</div>
+          <div class="icon"><img src="assets/genie-icon.svg" alt=""></div>
           <h3>Genie Code 워크샵</h3>
           <p>Genie Code만으로 데이터 프로덕트를 처음부터 끝까지 만드는 120분 워크샵. 모범 사례·KPI 핸드북·아키텍처 결정. (한글 번역본)</p>
           <div class="meta">
