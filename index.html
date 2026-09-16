@@ -80,6 +80,19 @@
   footer .container{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px}
 
   @media (max-width:560px){ .hero h1{font-size:1.9rem} .hero{padding:48px 0 40px} }
+
+  /* print: 카탈로그를 한 장으로 */
+  @media print{
+    body{background:#fff; color:#000}
+    header.hero{background:none; border-bottom:1px solid #ccc; padding:0 0 16px}
+    main{padding:16px 0 0}
+    .grid{display:block}
+    .card{box-shadow:none; border:1px solid #ccc; page-break-inside:avoid; margin-bottom:10px; opacity:1}
+    .card::before{display:none}
+    .card .go{display:none}
+    a{color:#000}
+    footer{border-top:1px solid #ccc}
+  }
 </style>
 </head>
 <body>
